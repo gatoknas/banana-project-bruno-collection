@@ -20,13 +20,20 @@ workspace root when that multi-root workspace is open in the IDE.
 
 ## Auth flow
 
-1. Run **Login** (`POST /login`). Its script stores `token` and `refreshToken`.
+### Recommended: Authentik OIDC (OAuth 2.0 Authorization Code + PKCE)
+1. Open the collection's **Auth** tab (`collection.bru`), which is pre-configured for **OAuth 2.0 Authorization Code + PKCE** against Authentik (`{{oidc_client_id}}` = `ayurami-bruno`, zero client secret).
+2. Click **Get Access Token** to sign in at `https://auth.ayurami.com` and obtain an OIDC access + refresh token automatically.
+3. Run **Get Me** (`GET /api/v1/me`) to verify your resolved local user profile, role, and `authProvider: "oidc"`.
+
+### Legacy Transition Fallback (Deprecated)
+While the Go API runs in `AUTH_MODE=dual`:
+1. Run **Login** (`POST /login`). Its post-response script stores `{{token}}` and `{{refreshToken}}` at runtime.
 2. Every `/api/v1/*` request sends `Authorization: Bearer {{token}}` (`auth: inherit`).
 3. Run **Refresh Token** (`POST /refresh`) to rotate both variables when the access token expires.
 
 ## Requests (seq order)
 
-Status, Hello, Login, Refresh Token, Create/List/Get/Update/Delete User, Get Categories,
+Status, Hello, Login (Deprecated), Refresh Token (Deprecated), Get Me, Create/List/Get/Update/Delete User, Get Categories,
 Create/Get/Get-by-id/Update/Delete Product, Create Sale, Sync/List Email Receipts, Get Revenue Summary,
 PROD Hello, Get Units of Measure, Create/List/Get/Update/Delete Supplier, Create/List/Get Purchase.
 
