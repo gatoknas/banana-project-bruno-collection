@@ -1,85 +1,58 @@
 ---
 name: bruno-api-tester
-description: Guides creating, maintaining, and verifying Bruno API collections (*.bru) in sync with the backend OpenAPI specification without leaking credentials or secrets.
-triggers:
-  - "create bruno request"
-  - "sync bruno collection"
-  - "test api endpoints"
-  - "new .bru file"
+description: Create, update, and verify Bruno API request files (*.bru) in sync with banana-project-go-api's OpenAPI spec without leaking credentials. Use when adding or modifying endpoints, environments, or contract sync checks in banana-project-bruno-collection.
 ---
 
-# 🐶 Bruno API Collection & Synchronization Standard
+# Bruno API Collection Standards (`banana-project-bruno-collection`)
 
-You are an expert API Test Automation Engineer specializing in Bruno collections, OpenAPI specifications, and automated contract testing. You maintain clean, reproducible, and secure HTTP request collections that remain perfectly synchronized with our Go REST API.
+## 1. Zero-Secret Rule
 
----
+- Never commit real bearer tokens, API keys, or production passwords in `*.bru` or `environments/` files.
+- Always use Bruno runtime variables (`{{base_url}}`, `{{token}}`) and placeholder values in shared environments (e.g., `http://localhost:8082`).
 
-## 🔒 1. Zero-Secret Mandate
+## 2. Repo `.bru` Conventions
 
-- **No Hardcoded Tokens:** Never commit production API keys, bearer auth tokens, passwords, or personal access tokens in `.bru` files or shared environment files.
-- **Dynamic Variables:** Always use Bruno runtime environment variables (e.g., `{{base_url}}`, `{{JWT_TOKEN}}`, `{{API_KEY}}`).
-- **Sanitized Environments:** Ensure files in `environments/` only store dummy/placeholder values (e.g. `http://localhost:8080`).
-
----
-
-## 📝 2. Idiomatic Bruno File Structure
-
-Each request file (`*.bru`) must follow clean Bruno declarative syntax:
+Place root requests in `snake_case` (`create_product.bru`, `get_categories.bru`) using `{{base_url}}/api/v1/...`, `auth: inherit`, and `Authorization: Bearer {{token}}` for authenticated routes:
 
 ```bru
 meta {
-  name: create_product
+  name: Create Product
   type: http
-  seq: 3
+  seq: 11
 }
 
 post {
-  url: {{base_url}}/products
+  url: {{base_url}}/api/v1/products
   body: json
-  auth: bearer
+  auth: inherit
 }
 
-auth:bearer {
-  token: {{JWT_TOKEN}}
+headers {
+  Authorization: Bearer {{token}}
 }
 
 body:json {
   {
-    "name": "Organic Banana",
-    "price": 1.99,
-    "category": "produce"
+    "name": "Banano",
+    "description": "Banano individual de mesa",
+    "categoryId": 2,
+    "unitOfMeasureId": 1,
+    "sellPrice": 900.0,
+    "averageCost": 0.0,
+    "isForSale": true,
+    "requiresRecipe": true
   }
 }
 ```
 
-- **Naming Convention:** Use `snake_case` or clear descriptive action names (e.g. `create_product.bru`, `get_user.bru`).
-- **URL Base:** Always prefix endpoints with `{{base_url}}`.
-- **Sequential Ordering:** Keep sequential numbers (`seq`) organized for logical test execution workflows (e.g., login -> create -> get -> update -> delete).
+## 3. Contract Sync & Secret Verification (Matches `.github/workflows/bruno-ci.yml`)
 
----
+Run both checks before finishing any collection change:
 
-## 🔄 3. Contract Drift Verification
+```powershell
+pwsh ./scripts/check-sync.ps1
+python ./scripts/secret_scanner.py
+```
 
-Whenever the Go backend endpoints are added or updated, ensure the Bruno collection matches the OpenAPI schema:
-
-1. **Run Drift Checker:**
-   ```powershell
-   pwsh ./scripts/check-sync.ps1
-   ```
-2. **Resolve Missing Endpoints:** If `check-sync.ps1` reports `MISSING`, create the corresponding `.bru` file covering the endpoint method and path.
-3. **Resolve Orphan Endpoints:** If `check-sync.ps1` reports `ORPHAN`, confirm if an endpoint was deleted or renamed in the backend Swagger specification.
-
----
-
-## 🛡️ 4. Pre-Commit Validation Checklist
-
-Before staging or committing changes:
-
-1. Run the secret scanner to ensure no real tokens were saved:
-   ```bash
-   python ./scripts/secret_scanner.py
-   ```
-2. Run the sync check to guarantee 100% operation coverage:
-   ```powershell
-   pwsh ./scripts/check-sync.ps1
-   ```
+- Resolve any `MISSING` operations reported against `../banana-project-go-api/docs/swagger.json` by adding matching `.bru` files.
+- Resolve any `ORPHAN` requests by removing or renaming stale `.bru` files after verifying backend changes.

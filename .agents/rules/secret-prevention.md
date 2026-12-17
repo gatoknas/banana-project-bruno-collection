@@ -1,12 +1,10 @@
 ---
 trigger: always_on
+description: Prevent real API tokens, credentials, and secret environment files from being committed in Bruno collections.
 ---
 
-# Sensitive Data & Secret Prevention (API Collections)
+# Sensitive Data & Secret Prevention (Bruno Collection)
 
-## Mandate
-Never commit real API keys, bearer auth tokens, production passwords, or secret credentials directly into Bruno collection files (`*.bru`) or environment files.
-
-## Rules & Best Practices
-1. **Dynamic Secrets**: Use Bruno runtime environment variables or runtime prompt variables for sensitive secrets rather than committing them in plain text.
-2. **Safe Placeholders**: When committing `.bru` files or shared environments, use placeholder tokens (e.g. `{{JWT_TOKEN}}`, `dummy_secret`).
+- **Zero hardcoded secrets:** Never commit real bearer tokens, JWTs, API keys, or production passwords in `*.bru`, `environments/`, issues, or PRs.
+- **Dynamic placeholders:** Use runtime variables (`{{base_url}}`, `{{token}}`) and placeholder values only; keep real `.env*` files git-ignored.
+- **Deterministic enforcement:** Secret scanning runs via `scripts/secret_scanner.py` in pre-commit (`lefthook`) and agent `PreToolUse` hooks/plugins. If blocked, unstage with `git restore --staged <file>` and remove the secret.
