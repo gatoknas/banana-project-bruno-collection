@@ -1,0 +1,22 @@
+auth {
+  mode: oauth2
+}
+
+auth:oauth2 {
+  grant_type: authorization_code
+  callback_url: {{oidc_callback_url}}
+  authorization_url: {{oidc_auth_url}}
+  access_token_url: {{oidc_token_url}}
+  refresh_token_url: {{oidc_token_url}}
+  client_id: {{oidc_client_id}}
+  client_secret: 
+  scope: {{oidc_scope}}
+  state: ayurami-bruno
+  pkce: true
+  credentials_placement: body
+  credentials_id: authentik-oidc
+  token_placement: header
+  token_header_prefix: Bearer
+  auto_fetch_token: false
+  auto_refresh_token: true
+}

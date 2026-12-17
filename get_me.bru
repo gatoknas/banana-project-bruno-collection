@@ -1,0 +1,28 @@
+meta {
+  name: Get Me
+  type: http
+  seq: 34
+}
+
+get {
+  url: {{base_url}}/api/v1/me
+  body: none
+  auth: inherit
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.id: isNumber
+  res.body.username: isString
+  res.body.role: isString
+  res.body.authProvider: isString
+}
+
+docs {
+  Returns the resolved local user profile, role, email, externalSub, and authentication provider (`oidc` or `legacy`) for the authenticated caller.
+  Requires `ayurami-admin` or `ayurami-salesperson`.
+}
